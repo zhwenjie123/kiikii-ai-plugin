@@ -1,7 +1,7 @@
 {
     "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     "name": "kiikii",
-    "version": "0.9.6",
+    "version": "0.9.7",
     "description": "提供全能数字人创作功能，支持定制形象和音色，生成数字人口播、MV、带货、探店视频，也可生成图片、通用视频与配音",
     "extensions": {
         "ai.workbuddy": {

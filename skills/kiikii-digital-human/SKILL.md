@@ -52,7 +52,7 @@ KIIKII_API_KEY=<用户提供的密钥> node scripts/kiikii-mcp-call.mjs kiikii_g
 - 不要把密钥写入公开仓库、截图或群聊；如果用户担心泄露，提醒可在同一页面撤销并重新创建。
 - 如果客户端既不能执行脚本，也没有 MCP 配置入口，如实说明：当前只能提供创作建议，无法实际生成；可改用 kiikii 网页端或支持 MCP 的客户端。
 
-## Current capabilities (0.9.6)
+## Current capabilities (0.9.7)
 
 - `kiikii_get_account`: Check nickname, credit balance, plan, recharge link, and free digital-human video quota (`freeDigitalHumanVideos`).
 - `kiikii_list_modes`: List the five digital-human modes, use cases, required assets, and duration ranges; when `requirement` is provided, return a recommended mode and reason.

@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 0.9.7
+
+- `kiikii_get_pricing` 新增 `recharge`：按后台已上架套餐/积分包实时计算最优惠折算比例（`pointsPerYuan` / `yuanPer1000Points`），数字人方案同时返回 `estimatedYuan`；避免文档写死比例后价格变化导致 AI 报错价。
+- SKILL 明确积分→人民币换算规则：只能使用 `recharge.pointsPerYuan`（人民币 ≈ 积分 ÷ pointsPerYuan），必须说明按最优档位估算、实际以官网结算页为准，禁止自行编造比例或使用旧比例。
+
 ## 0.9.6
 
 - `kiikii_get_account` 新增 `freeDigitalHumanVideos`：免费数字人成片总额/已用/占用/剩余、过期时间、有效期与免费档位说明。
@@ -10,7 +15,6 @@
 - 积分不足统一返回 `failure`（`required` / `balance` / `shortfall` / `rechargeUrl` / `nextActions`），SKILL 要求必须告知差额并提供充值入口，禁止只说“积分不足”。
 - 改稿返回 `costComparison`（改稿前后预估积分与差额）；视频复刻的余额不足错误补充差额与充值链接。
 - 方案、任务、作品结果新增 `projectUrl`（`https://ai.kiikii.vip/digital-human/{projectId}`）：用户可点开站内任务页查看完整分镜、分镜图、参数与扣费并自行下载；成片 `resultUrl` 与分段视频 `result.segments[].videoUrl` 仍直接返回。
-- `kiikii_get_pricing` 新增 `recharge`：按后台已上架套餐/积分包实时计算最优惠折算比例（`pointsPerYuan` / `yuanPer1000Points`），方案同时返回 `estimatedYuan`；SKILL 要求折合人民币时必须使用该比例并注明按最优档位估算、实际以官网结算页为准，禁止自行编造价格。
 
 ## 0.9.5
 

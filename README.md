@@ -4,7 +4,7 @@
 
 - 官网：https://kiikii.cc
 - MCP 服务：https://api.kiikii.vip/api/mcp
-- 当前版本：0.9.6
+- 当前版本：0.9.7
 
 ## 这是什么
 
