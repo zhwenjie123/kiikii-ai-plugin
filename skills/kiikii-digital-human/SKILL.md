@@ -52,9 +52,9 @@ KIIKII_API_KEY=<用户提供的密钥> node scripts/kiikii-mcp-call.mjs kiikii_g
 - 不要把密钥写入公开仓库、截图或群聊；如果用户担心泄露，提醒可在同一页面撤销并重新创建。
 - 如果客户端既不能执行脚本，也没有 MCP 配置入口，如实说明：当前只能提供创作建议，无法实际生成；可改用 kiikii 网页端或支持 MCP 的客户端。
 
-## Current capabilities (0.9.0)
+## Current capabilities (0.9.6)
 
-- `kiikii_get_account`: Check nickname, credit balance, plan, and recharge link.
+- `kiikii_get_account`: Check nickname, credit balance, plan, recharge link, and free digital-human video quota (`freeDigitalHumanVideos`).
 - `kiikii_list_modes`: List the five digital-human modes, use cases, required assets, and duration ranges; when `requirement` is provided, return a recommended mode and reason.
 - `kiikii_create_upload_ticket`: Create an upload ticket for an attachment.
 - `kiikii_complete_upload`: Register the uploaded asset after upload and return an `assetToken`.
@@ -66,15 +66,19 @@ KIIKII_API_KEY=<用户提供的密钥> node scripts/kiikii-mcp-call.mjs kiikii_g
   - If information is missing, return `needsAvatarInfo` and ask the user to fill the missing fields first.
 - `kiikii_list_voices`: List system voices and "My Voices", returning `voiceId` and `voiceKind`.
 - `kiikii_create_voice_clone`: Clone a voice from a 10–60 second sample and save it to "My Voices".
-- `kiikii_create_video`: Create a digital-human video plan for one of the five modes (storyboard only, no production), returning `jobId`.
+- `kiikii_create_video`: Create a digital-human video plan for one of the five modes (storyboard only, no production), returning `jobId`. If the account still has a free video and the user asks for 1080p or ≥60s, it returns `free_tier_conflict` with `free`/`paid` options instead of downgrading automatically.
 - `kiikii_confirm_video`: Start production after the user confirms the plan.
 - `kiikii_revise_video_plan`: Revise an existing plan without creating a new project.
 - `kiikii_update_video_subtitles`: Change subtitle style and re-burn subtitles without regenerating visuals.
 - `kiikii_generate_image`: General image generation (text-to-image / reference-image-to-image), 1–4 images per request, asynchronous `jobId`.
+- `kiikii_list_cover_templates`: List up to 12 enabled 3:4 cover templates with names, IDs, required assets, copy fields, and `galleryUrl` (text only; no image previews).
+- `kiikii_open_cover_template_gallery`: Return the public cover-template gallery link for browsing and copying template IDs.
+- `kiikii_generate_cover`: Generate one 3:4 cover from a template (template ID or uploaded template image) or from scratch; optional portrait asset; expression follows the template by default.
 - `kiikii_generate_video`: General video generation (text-to-video, image-to-video, first/last frame, audio-driven), up to 3 reference audio clips via `audioAssetTokens`, asynchronous `jobId`.
 - `kiikii_generate_audio`: TTS voiceover with matching by gender, age, and style, asynchronous `jobId`.
-- `kiikii_get_creation`: Check status, results, and actual credit cost for the three creation tools above.
+- `kiikii_get_creation`: Check status, results, and actual credit cost for the three creation tools above. Successful videos include a `coverSuggestion` for offering a matching cover.
 - `kiikii_list_creation_models`: List available image/video/audio models and capabilities (aspect ratios, resolutions, duration range, max reference images, `supportsReferenceVideo` / `supportsReferenceAudio`).
+- `kiikii_get_pricing`: Query effective point prices (digital-human video per second, Web motion per segment, voiceover per call, BGM per call), the free-video tier, and the points→RMB recharge rate (`recharge.pointsPerYuan`). Use it before choosing a costlier plan or converting points to RMB.
 - `kiikii_open_asset_gallery`: Open the kiikii asset gallery to browse public avatars, my avatars, and my voices.
 - `kiikii_get_job` / `kiikii_list_jobs`: Check backend job status and results. `kiikii_list_jobs` only represents jobs created through the API, **not a work-count statistic**.
 - `kiikii_list_works`: Page through all works of the current account (digital-human videos + create images/videos/audio), returning `total` and `hasMore`.
@@ -89,6 +93,56 @@ All five modes are available: `studio`, `continuous`, `mv`, `ecommerce`, and `st
    - 充值链接来自工具返回的 `rechargeUrl`；
    - 生成能力开放后需要余额才能提交。
 3. 不要编造余额、价格或任务状态，一切以工具返回为准。
+
+## 免费数字人成片与积分不足（必读）
+
+### 免费成片额度
+
+`kiikii_get_account` 返回 `freeDigitalHumanVideos`：`total` / `used` / `reserved` / `remaining` / `expiresAt` / `validDays` / `eligible`。
+
+- 新用户注册赠送 1 次数字人成片，自发放起 7 天内有效；以 `remaining` 和 `expiresAt` 为准。
+- 免费档位：仅支持 480p / 720p、时长档位为「自动」或 30 秒、方案总时长约 60 秒以内（480/720p 且 ≤65 秒的轻微超出仍可用）。
+- 1080p 或 60 秒及以上不属于免费档位。
+- 用户主动问「我有没有免费次数 / 免费次数什么时候过期」时，直接读 `freeDigitalHumanVideos` 回答，不要编造。
+
+### 用户要 1080p 或 60 秒及以上（二选一，禁止自动降级）
+
+账号还有免费次数时，`kiikii_create_video` 会返回 `status: "free_tier_conflict"` 和 `options`（免费方案 / 付费方案），此时：
+
+1. 把两个方案都告诉用户：免费方案改为 720p / 30 秒（或自动，约 20–55 秒）并消耗 1 次免费成片；付费方案按当前 1080p / 时长扣积分。
+2. 等用户明确选择后，重新调用 `kiikii_create_video`：选免费传 `freeTierChoice: "free"`，选付费传 `freeTierChoice: "paid"`。
+3. **禁止在用户选择前自行改为 720p / 30 秒，也禁止直接跳过免费额度按付费生成。**
+
+### 方案里的免费与成本信息
+
+方案（`kiikii_get_job`，`stage=awaiting_confirmation`）会返回：
+
+- `segments[].estimatedPoints` 与 `costNote`：每个分镜的预估积分与计费说明（图片轮播 `image_scene` 本地渲染不计费）。
+- `estimatedPoints` / `costBreakdown`：整条方案的预估积分（不含 LLM 规划）。
+- `freeQuota.willUseFree` / `remainingAfter`：本次是否会使用免费成片、用后剩余次数。
+- `nextAction`：下一步该「确认」还是「先选择免费/付费」。
+- `budget`（传了 `budgetPoints` 时）：`limit` / `estimated` / `over` / `difference`。
+
+展示方案时必须把逐段预估积分和免费额度一起说清楚；`freeTierConflict` 存在时先让用户选择，不要直接请用户确认生成。
+
+### 积分不足时必须给充值入口
+
+任务失败或工具报错时，可能返回 `failure`：`errorCode: "insufficient_points"`、`required`、`balance`、`shortfall`、`rechargeUrl`、`nextActions`。
+
+- 必须明确告诉用户：本次需要多少积分、当前余额多少、还差多少，并给出 `rechargeUrl` 充值链接（不要自己拼接地址），同时提示可以改短方案或换成更低成本的分镜。
+- **禁止只说「积分不足」而不给充值链接和差额。**
+- 可选参数 `budgetPoints`：用户有预算时传入，方案超出会在 `budget.over=true` 并给出差额，先和用户确认再生成。
+
+### 规划前查单价（可选）
+
+用户问「大概多少积分 / 怎么更省 / 折合人民币多少」时，先调用 `kiikii_get_pricing` 展示有效单价（视频每秒、Web 动画每段、配音每次、BGM 每次）与 `recharge` 充值折算比例，再给出降本建议（缩短时长、减少视频分镜、用图片轮播承担展示镜头）。不要编造后台倍率或成本。
+
+### 积分换算人民币（禁止自行编造比例）
+
+- 用户问「这些积分大概多少钱」时，必须先调用 `kiikii_get_pricing`，用返回的 `recharge.pointsPerYuan` 换算：**人民币 ≈ 积分 ÷ pointsPerYuan**，保留 2 位小数。
+- 方案结果里若已有 `estimatedYuan`，直接使用，不要自己重算。
+- 必须说明这是按当前最优惠档位（会员套餐，含每日赠送积分）估算，不同套餐/积分包与活动价格不同，实际以官网结算页为准；并附上 `recharge.url`。
+- 禁止使用记忆中的旧比例（如 94.59）或自行假设价格；比例会随后台档位调整。
 
 ## 素材上传流程
 
@@ -150,6 +204,41 @@ All five modes are available: `studio`, `continuous`, `mv`, `ecommerce`, and `st
 - `ecommerce` 电商带货：需要商品图（必填 1 张）和场景图（0–2 张）。
 - `store_visit` 探店宣传：需要 1–3 张场景图，可带场景备注。
 
+模式决策表（按需求信号选，禁止随机选；只看结构与素材，不看行业）：
+
+| 需求信号 | 模式 | 说明 |
+|---|---|---|
+| 歌曲、唱歌、MV、对唱、合唱 | `mv` | 必须提供歌曲音频 |
+| 商品图 + 卖点/带货/促销/下单 | `ecommerce` | 商品图必填 1 张 |
+| 线下门店、餐厅、咖啡馆、场地体验 | `store_visit` | 场景图 1–3 张 |
+| 明确要求一镜到底、不切镜、连续长口播 | `continuous` | 生成时间长，先提醒用户 |
+| 图片 + 数字人讲解、企业介绍、知识讲解、其他 | `studio` | 默认常规模式，可传 0–4 张 `sceneImages` |
+
+`studio` 风格决策表（按顺序判断，命中即停）：
+
+| 顺序 | 用户诉求 | `stylePreset` | 画面构成 |
+|---|---|---|---|
+| 1 | 用户明确说了风格词（科普 / 情感口播 / 人物纯口播 / 实景口播 / 发布片） | 对应值 | 直接使用，不要把风格词拼进 `requirement` |
+| 2 | 只要数字人全程出镜，不插入任何其他画面 | `pure_talking` | 仅 digital_human；必须有形象 |
+| 3 | 要数字人讲解，同时要展示实物、空间、环境或产品细节 | `scene_cutaway` | digital_human + image_to_video；必须有形象 + 至少 1 张参考图，图生视频段必须引用参考图 |
+| 4 | 知识科普、图表、对比、步骤说明 | `science` | 允许全部画面类型，信息可视化优先 |
+| 5 | 情绪叙事、人物故事、氛围感 | `emotional` | 数字人 + 文生/图生空镜；必须有形象 |
+| 6 | 新品发布、产品亮点宣传片 | `launch` | 发布片范式，动画主体呈现卖点 |
+| 7 | 没有画面偏好、希望 AI 自动编排、要省积分 | `auto` | 默认，优先 html_motion 等本地低成本画面 |
+
+判定边界：
+
+- 有图片 ≠ 要图生视频：只有用户要求「画面展示这个东西」才选 `scene_cutaway`；图片只作为理解参考时用 `auto`。
+- 「省积分 + 有图」优先 `auto`；只有用户要求「效果更好 / 要真实画面展示」才升级 `scene_cutaway`。
+- `pure_talking` 与 `scene_cutaway` 的区别：前者不插入任何其他画面，后者必须穿插图生视频展示实物/空间，且至少 1 段图生视频要引用用户参考图；没有参考图时不要选 `scene_cutaway`（会被门禁拒绝）。
+- `scene_cutaway` 与 `auto` 的区别：`auto` 不锁定任何画面组合，可能恰好产出类似人物纯口播或实景口播的分镜，但不受这些风格约束；`scene_cutaway` 保证只用数字人与图生视频两类，且必须真正使用用户参考图。
+- `auto` 是「没有风格约束」而不是一种画面配方：项目仍标记为智能推荐，不会变成人物纯口播或实景口播；需要指定画面构成时必须显式选择对应风格。
+
+示例（仅说明结构，不代表行业规则）：用户提供多张实物/空间图片，要求数字人讲解——
+- 省积分：`studio` + `auto`，图片通过 `sceneImages` 传入；
+- 要画面展示：`studio` + `scene_cutaway`，`digital_human` 对嘴型讲解，`image_to_video` 展示实物与空间；
+- 只要数字人讲述、不插画面：`studio` + `pure_talking`。
+
 ### 第二步：准备素材
 
 - 形象：`kiikii_list_avatars`
@@ -168,8 +257,11 @@ All five modes are available: `studio`, `continuous`, `mv`, `ecommerce`, and `st
 | `store_visit` | `mode`、`requirement`、`avatarId`、`voiceId`、`sceneImages`（1–3 张） |
 
 - 图片格式：`sceneImages: [{ assetToken, note? }]`、`productImages: [{ assetToken, view? }]`
+- **studio / continuous 可选参考图**：`sceneImages` 支持 0–4 张，实物、室内、空间、场地、产品实拍等都可以作为讲解画面素材。图片 + 数字人讲解、企业介绍、知识讲解等需求用 `studio`；不要因为有多张图片就误判为 `ecommerce`（商品带货）或 `store_visit`（线下门店）。
 - MV 参考图同样用 `sceneImages` 上传（purpose=`scene_image`），`note` 写图片内容/用途；只有演唱/表演段会使用参考图，空镜与长镜头段不会引用。
-- 可选：`ratio`、`resolution`、`targetSeconds`、`subtitleEnabled`
+- 可选：`ratio`、`resolution`、`targetSeconds`、`subtitleEnabled`、`budgetPoints`（预算积分上限）、`freeTierChoice`（`free` / `paid`，仅在 `free_tier_conflict` 后按用户选择传入）
+- **创作风格（仅 `studio`）**：可选 `stylePreset`：`auto`（智能推荐，默认）、`science`（科普讲解）、`emotional`（情感口播，必须有形象；禁止动画/图片轮播/数字人长镜头）、`pure_talking`（人物纯口播，必须有形象；全片仅数字人口播，不插入任何空镜/动画/轮播/长镜头）、`scene_cutaway`（实景口播，必须有形象；数字人口播 + 图生视频展示实物/空间/环境/产品细节；禁止文生空镜/动画/图片轮播/长镜头）、`launch`（产品发布，按发布片范式）。用户明确说“做成科普 / 情感口播 / 人物纯口播 / 实景口播 / 发布片”时传对应值，不要把风格词拼进 `requirement`；用户未指定时不要传。
+- **成本/效果选型**：想省积分优先 `studio` + `auto`（优先 html_motion 等低成本画面）；只要数字人全程出镜用 `studio` + `pure_talking`；要数字人讲解并穿插图生视频展示实物/空间用 `studio` + `scene_cutaway`（必须先上传至少 1 张参考图）。图片 + 数字人讲解类需求，多张实拍图通过 `sceneImages` 传入，`auto` / `pure_talking` / `scene_cutaway` 都支持；不要因为有多张图就误判为 `ecommerce` 或 `store_visit`。
 - 重试时复用同一个 `idempotencyKey`
 - **画幅只支持 `9:16` 和 `16:9`**：用户没说尺寸时只给这两个选项，禁止出现 `1:1`、`4:3` 等数字人平台不支持的比例。
 - **分辨率规则**：`studio`、`continuous`、`ecommerce`、`store_visit` 支持 `480`、`720`、`1080`；`mv` 只支持 `480`、`720`。用户没有明确要求时使用默认 `720`，不要主动选 `1080`。如果用户为 MV 指定 1080，说明该模式不支持并改用 720。
@@ -177,12 +269,13 @@ All five modes are available: `studio`, `continuous`, `mv`, `ecommerce`, and `st
 ### 第四步：方案确认（所有模式都必须遵守）
 
 1. 每隔 20–30 秒调用 `kiikii_get_job`，直到 `stage=awaiting_confirmation`。
-2. 把方案完整展示给用户：分镜数量、每段类型/时长/台词摘要、总时长、画幅、分辨率、`estimatedPoints`、`costBreakdown`；MV 额外展示曲风、情绪、声部、曲式段落。
-3. 明确询问：“确认这个方案后开始生成吗？也可以先告诉我改哪一段。”
-4. **只有用户最新一条消息明确确认后**，才调用 `kiikii_confirm_video(jobId)`。
-5. 一镜到底模式在确认后再提醒一次：生成时间较长，请耐心等待。
-6. 成功后返回 `result.resultUrl`；失败时如实说明错误，不要自动重试。
-7. 积分只使用 `kiikii_get_job` 返回的 `actualPoints` / `costBreakdown`，**禁止用余额差计算**。
+2. 把方案完整展示给用户：分镜数量、每段类型/时长/台词摘要/`estimatedPoints`、总时长、画幅、分辨率、`estimatedPoints`、`costBreakdown`、`freeQuota`（是否会用免费成片）；MV 额外展示曲风、情绪、声部、曲式段落。返回 `projectUrl` 时，同时把站内任务页链接用 Markdown 发给用户（需登录同账号，可查看完整分镜、分镜图并自行下载）。
+3. 如果返回 `freeTierConflict`（免费次数还能用但方案超出免费档位），先把「免费改短 / 付费生成」两个选项交给用户选择，**不要直接请用户确认生成**：用户选免费时先调用 `kiikii_revise_video_plan` 把总时长缩到约 60 秒以内；用户选付费时调用 `kiikii_confirm_video(jobId, freeTierChoice="paid")`。
+4. 明确询问：“确认这个方案后开始生成吗？也可以先告诉我改哪一段。”
+5. **只有用户最新一条消息明确确认后**，才调用 `kiikii_confirm_video(jobId)`。
+6. 一镜到底模式在确认后再提醒一次：生成时间较长，请耐心等待。
+7. 成功后返回 `result.resultUrl`（成片）、`result.segments[].videoUrl`（分段视频）和 `projectUrl`（站内任务页）；告诉用户点 `projectUrl` 登录同账号可查看完整分镜并自行下载。失败时如实说明错误，不要自动重试；若返回 `failure`（积分不足），按上文给出差额和充值链接。
+8. 积分只使用 `kiikii_get_job` 返回的 `actualPoints` / `costBreakdown`，**禁止用余额差计算**。
 
 ### 第五步：在原有方案上修改（禁止新建任务）
 
@@ -200,6 +293,15 @@ All five modes are available: `studio`, `continuous`, `mv`, `ecommerce`, and `st
 
 - 该工具只重新烧录字幕，不会重新生成画面，也不会新建任务。
 - 如果用户要改的是画面、人物或台词内容，不要用字幕工具，应说明需要重新规划方案或重新生成对应分镜。
+
+### 视频完成后的封面引导
+
+当 `kiikii_get_creation`（`kind=create_video`）或 `kiikii_get_job`（`kind=studio_video`）返回 `status=succeeded` 且带有 `coverSuggestion` 时，在结果末尾补一句：
+
+> 需要生成配套封面图的话和我说下，我可以按模板同款复刻。
+
+- 同一任务只提示一次；`failed` 或生成中不提示；图片、音频、封面任务不提示。
+- 用户表示需要时，按「封面：`kiikii_generate_cover`」流程继续；想先看模板时，把 `coverSuggestion.galleryUrl` 用 Markdown 链接发给用户。
 
 
 ## 先判断：数字人还是通用创作
@@ -236,6 +338,37 @@ All five modes are available: `studio`, `continuous`, `mv`, `ecommerce`, and `st
 
 - 只做图片生成；数字人形象用 `kiikii_create_avatar`。
 - 结果在 `result.images`（已签名 URL）。
+
+### 封面：`kiikii_generate_cover`（优先于通用图片）
+
+用户说“做封面 / 小红书封面 / 抖音封面 / 视频封面 / 带货封面”时，优先走封面工具，不要直接用 `kiikii_generate_image`。
+
+决策顺序：
+1. 用户没有明确方向（“帮我做个封面”）：
+   - 调用 `kiikii_list_cover_templates`，挑 3 个最匹配的模板；最多展示 6 个。
+   - 同时把 `galleryUrl` 用 Markdown 链接发给用户：“查看全部模板：<链接>”。
+   - **不要展示图片**：WorkBuddy 等客户端无法渲染模板图片。禁止输出 `![](...)` 图片 Markdown、图片链接或 `coverUrl`（工具也不再返回 `coverUrl`），只给名称、模板 ID、所需素材和模板库链接。
+   - 回复示例：`我挑了 3 个适合职场分享的模板：1. 黑金大字（人物自拍，模板 ID 用工具返回的值）… 回复序号或复制模板 ID 即可；也可以说“不用模板”。`
+2. 用户有明确方向：用 `q`/`tag`/`category` 搜 2–3 个模板，同时给“不用模板，直接生成”选项。
+3. 用户粘贴模板 ID、模板库链接或“用封面模板 xxx”（xxx 为用户实际提供的模板 ID）：从文本/链接里解析模板 ID，直接调用 `kiikii_generate_cover(templateId=...)`，不要让用户再选一次。
+4. 用户自己上传一张封面参考图：上传后把 assetToken 传给 `templateAssetToken`，不要再用模板库。
+5. 用户没选模板、也不想要模板：调用 `kiikii_generate_cover(theme=...)` 走从零生成。
+
+参数：
+| 参数 | 说明 |
+|---|---|
+| `templateId` | 模板库返回的模板 ID；与 `templateAssetToken` 二选一 |
+| `templateAssetToken` | 用户上传的封面参考图 assetToken（purpose=scene_image） |
+| `portraitAssetToken` | 用户人物素材（purpose=portrait_image），只提供身份，不提供表情 |
+| `theme` / `copy` | 主题、标题、副标题等文案；可不传 |
+| `expression` | 默认 `template`；只有用户明确说“微笑/大笑/严肃/冷峻/惊讶/悲伤/生气/温柔/自信”时才传对应值 |
+| `extraPrompt` / `model` | 可选 |
+
+硬规则：
+- 模板中有人物时，默认**表情、神态、视线、嘴型、头部角度必须跟随模板**；用户素材只提供身份（脸型、五官、发型、服装）。
+- 不要在对话里承诺“100% 一模一样”；说明是“按模板同款复刻”。
+- 生成前告知用户：每次 1 张，按图片计费；未指定表情时默认复刻模板表情。
+- 结果返回后给快捷动作：换模板、改文案、换表情、再来一版。
 
 ### 视频：`kiikii_generate_video`
 
@@ -299,7 +432,7 @@ All five modes are available: `studio`, `continuous`, `mv`, `ecommerce`, and `st
    - `origin`：可选，`web` / `mcp` / `workbuddy`（数字人作品暂不区分来源）
    - `limit`：1–50，默认 20；`offset`：分页偏移
 3. 回答数量时使用返回的 `total`（匹配条件下的全部作品数），并说明“其中成功 X 个”时用 `status="success"` 再查一次；需要更多条目时按 `hasMore` 翻页。
-4. 每条作品含 `workId`、`scope`、`kind`、`title`、`status`、`origin`、`createdAt`、`coverUrl`、`resultUrl`、`resultUrls`、`model`、`prompt`，可直接给用户展示或发链接。
+4. 每条作品含 `workId`、`scope`、`kind`、`title`、`status`、`origin`、`createdAt`、`coverUrl`、`resultUrl`、`resultUrls`、`model`、`prompt`，可直接给用户展示或发链接；数字人作品还会返回 `projectUrl`（站内任务页，需登录同账号查看完整分镜并下载）。
 5. **素材库（上传的原始文件、分镜等中间产物）不在本工具范围**：用户要查素材时，引导其登录官网资产中心查看；音频作品仅保留最近 7 天（以返回的 `retentionNote` 为准），不要承诺能查到更早的音频。
 
 ## 查询任务状态（`kiikii_get_job` / `kiikii_list_jobs`）
@@ -362,6 +495,9 @@ All five modes are available: `studio`, `continuous`, `mv`, `ecommerce`, and `st
 ## 成本口径
 
 - 规划阶段用 `estimatedPoints` 展示预估，并明确说明：**预估包含视频/图片/HTML 动画/配音/背景音乐，不含 LLM 规划**；生成完成后用 `actualPoints` 展示实际总扣费（包含 LLM）。若用户余额不足，自动背景音乐会被跳过，成片可能不含 BGM 且不计该项。
+- 每个分镜的 `estimatedPoints` 来自与实扣同源的计价口径；图片轮播（`image_scene`）本地渲染不计费。用户问单价时用 `kiikii_get_pricing`，不要编造倍率。
+- 方案返回 `estimatedYuan` 时直接使用；需要自行换算时只能用 `kiikii_get_pricing` 的 `recharge.pointsPerYuan`（人民币 ≈ 积分 ÷ pointsPerYuan），并说明是按最优档位估算、实际以官网结算页为准。
+- 积分不足时按 `failure` 里的 `required` / `balance` / `shortfall` 说明差额，并附上 `rechargeUrl`。
 - 不要用“生成前余额 - 生成后余额”计算单条视频成本；余额差会被其他并发任务污染。
 - 旧任务没有 `actualPoints` 时，明确说明“无法精确回溯”，不要编造金额。
 

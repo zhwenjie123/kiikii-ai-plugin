@@ -1,19 +1,19 @@
 {
     "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     "name": "kiikii",
-    "version": "0.9.0",
-    "description": "在 AI 客户端中使用 kiikii：查询积分，管理数字人形象与音色，生成数字人口播、MV、带货、探店视频，也可生成图片、通用视频与配音。",
+    "version": "0.9.6",
+    "description": "提供全能数字人创作功能，支持定制形象和音色，生成数字人口播、MV、带货、探店视频，也可生成图片、通用视频与配音",
     "extensions": {
         "ai.workbuddy": {
             "auth": {
                 "mode": "oauth"
             },
             "display": {
-                "name": "kiikii",
-                "name_zh": "kiikii",
-                "name_en": "kiikii",
-                "description_zh": "在 AI 客户端中使用 kiikii：查询积分，管理数字人形象与音色，生成数字人口播、MV、带货、探店视频，也可生成图片、通用视频与配音。",
-                "description_en": "Use kiikii inside AI clients to check credits, manage digital-human avatars and voices, create talking-head, MV, commerce and store-visit videos, and generate images, general videos and voiceovers.",
+                "name": "数字人视频创作 · KiiKii",
+                "name_zh": "数字人视频创作 · KiiKii",
+                "name_en": "Digital Human Video Studio · KiiKii",
+                "description_zh": "提供全能数字人创作功能，支持定制形象和音色，生成数字人口播、MV、带货、探店视频，也可生成图片、通用视频与配音",
+                "description_en": "All-in-one digital human creation: customize avatars and voices, generate talking-head, MV, commerce and store-visit videos, plus images, general videos and voiceovers.",
                 "examples_zh": [
                     "请生成一个30秒讲解视频，主题是地球环保科普",
                     "用我的数字人形象，做一条30秒咖啡产区知识讲解口播",

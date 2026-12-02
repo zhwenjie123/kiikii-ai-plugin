@@ -1,10 +1,10 @@
-# kiikii
+# 数字人视频创作 · KiiKii
 
-把 kiikii 的数字人、AI 创作能力接入支持 MCP / Skill 的 AI 客户端。
+提供全能数字人创作功能，支持定制形象和音色，生成数字人口播、MV、带货、探店视频，也可生成图片、通用视频与配音。
 
 - 官网：https://kiikii.cc
 - MCP 服务：https://api.kiikii.vip/api/mcp
-- 当前版本：0.9.0
+- 当前版本：0.9.6
 
 ## 这是什么
 
@@ -118,6 +118,9 @@ https://ai.kiikii.vip/profile?section=apiKeys
 | `kiikii_create_video` / `kiikii_confirm_video` / `kiikii_revise_video_plan` | 数字人视频方案、确认生产、改方案 |
 | `kiikii_update_video_subtitles` | 成片后重烧字幕 |
 | `kiikii_generate_image` | 通用图片生成，1–4 张 |
+| `kiikii_list_cover_templates` | 列出后台封面模板（3:4），返回候选与模板库链接 |
+| `kiikii_open_cover_template_gallery` | 返回封面模板库链接，用户自行浏览并复制模板 ID |
+| `kiikii_generate_cover` | 生成 3:4 封面：模板同款复刻 / 从零生成，支持人物素材 |
 | `kiikii_generate_video` | 通用视频生成，支持首尾帧、参考图、音频驱动 |
 | `kiikii_generate_audio` | TTS 配音 |
 | `kiikii_get_creation` | 查询通用创作任务 |
