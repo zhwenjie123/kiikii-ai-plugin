@@ -1,8 +1,8 @@
 {
     "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     "name": "kiikii",
-    "version": "0.9.7",
-    "description": "提供全能数字人创作功能，支持定制形象和音色，生成数字人口播、MV、带货、探店视频，也可生成图片、通用视频与配音",
+    "version": "0.9.13",
+    "description": "上传照片和文案，生成数字人口播、带货、探店、MV 视频，也能做封面图、通用视频与配音。覆盖电商、教育、企业宣传、政务、医疗、金融、房产、本地生活等行业。",
     "extensions": {
         "ai.workbuddy": {
             "auth": {
@@ -12,30 +12,34 @@
                 "name": "数字人视频创作 · KiiKii",
                 "name_zh": "数字人视频创作 · KiiKii",
                 "name_en": "Digital Human Video Studio · KiiKii",
-                "description_zh": "提供全能数字人创作功能，支持定制形象和音色，生成数字人口播、MV、带货、探店视频，也可生成图片、通用视频与配音",
-                "description_en": "All-in-one digital human creation: customize avatars and voices, generate talking-head, MV, commerce and store-visit videos, plus images, general videos and voiceovers.",
+                "description_zh": "上传照片和文案，生成数字人口播、带货、探店、MV 视频，也能做封面图、通用视频与配音。覆盖电商、教育、企业宣传、政务、医疗、金融、房产、本地生活等行业。",
+                "description_en": "Turn a photo and a script into talking-head, e-commerce, store-visit and music videos, plus covers, general videos and voiceovers. Built for e-commerce, education, corporate, government, healthcare, finance and local-business teams.",
                 "examples_zh": [
-                    "请生成一个30秒讲解视频，主题是地球环保科普",
-                    "用我的数字人形象，做一条30秒咖啡产区知识讲解口播",
-                    "上传这张商品图，做一条20秒电商带货视频，突出降噪卖点",
-                    "用这几张门店照片，做一条30秒探店宣传视频，重点介绍招牌菜",
-                    "克隆这张照片里的形象，名字叫「小林」",
-                    "用一镜到底模式，做一条40秒企业介绍口播",
-                    "生成一张雨后的江南小巷图片，16:9，电影感",
-                    "用我的45岁女性声音，把这段话配成音频：欢迎使用 kiikii",
-                    "生成一段5秒雨巷空镜视频，不要人物",
+                    "把这段文案做成 30 秒数字人口播视频",
+                    "用我的照片克隆一个形象，再做条抖音口播",
+                    "用这张产品图做条 20 秒带货视频，突出降噪卖点",
+                    "用这几张门店照片做个 30 秒探店视频，重点介绍招牌菜",
+                    "做一条 40 秒企业介绍宣传片，人物口播加办公场景",
+                    "把这段课程内容做成老师讲解视频，带字幕",
+                    "用我的形象做一条保险科普口播，语气专业温和",
+                    "做一条房产带看视频，介绍户型和采光",
+                    "用这首歌做一条数字人演唱 MV",
+                    "给这条视频做一张同款封面，标题写「3 个提升效率的习惯」",
+                    "把这段文字配成音频，用 45 岁女性温柔知性的声音",
                     "用这张图做首帧，让人物微笑并缓慢点头"
                 ],
                 "examples_en": [
-                    "Create a 30-second explainer video about environmental protection",
-                    "Use my digital human to make a 30-second coffee-origin explainer",
+                    "Turn this script into a 30-second talking-head video",
+                    "Clone an avatar from my photo and make a Douyin talking-head video",
                     "Use this product photo to make a 20-second e-commerce video highlighting noise cancellation",
                     "Use these store photos to make a 30-second store-visit video featuring the signature dishes",
-                    "Clone the person in this photo as an avatar named “Xiao Lin”",
-                    "Make a 40-second continuous-take company introduction video",
-                    "Generate a cinematic image of a rainy Jiangnan alley, 16:9",
-                    "Voice this text with a 45-year-old female voice: Welcome to kiikii",
-                    "Generate a 5-second empty rainy alley video with no people",
+                    "Make a 40-second company intro video with talking-head shots in an office",
+                    "Turn this course content into a teacher-explainer video with subtitles",
+                    "Use my avatar for an insurance explainer with a calm, professional tone",
+                    "Make a real-estate walkthrough video covering layouts and daylight",
+                    "Use this song to create a digital-human music video",
+                    "Make a matching cover for this video titled “3 Habits That Boost Efficiency”",
+                    "Voice this text with a warm, knowledgeable 45-year-old female voice",
                     "Use this image as the first frame and make the person smile and nod slowly"
                 ]
             },
@@ -54,6 +58,16 @@
         "mcp",
         "skills",
         "digital-human",
-        "video"
+        "video",
+        "image",
+        "audio",
+        "数字人",
+        "口播",
+        "带货视频",
+        "探店视频",
+        "企业宣传片",
+        "AI视频生成",
+        "封面图",
+        "配音"
     ]
 }

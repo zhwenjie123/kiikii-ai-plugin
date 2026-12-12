@@ -11,7 +11,7 @@
 - Use my digital human to make a 30-second coffee-origin explainer
 - Use this product photo to make a 20-second e-commerce video highlighting noise cancellation
 - Use these store photos to make a 30-second store-visit video featuring the signature dishes
-- Make a 40-second continuous-take company introduction video
+- Make a 40-second pure talking-head company introduction video with my avatar
 - Make a music MV with this song and two avatars
 
 ## General creation

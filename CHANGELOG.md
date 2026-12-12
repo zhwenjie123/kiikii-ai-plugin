@@ -1,5 +1,45 @@
 # CHANGELOG
 
+## 0.9.13
+
+- 连接器曝光优化（不改任何校验、门禁与计费逻辑）：把描述从功能罗列改为用户任务语言，并补充行业覆盖（电商、教育、企业宣传、政务、医疗、金融、房产、本地生活）。
+- 示例改为 12 条口语化需求，覆盖口播、形象克隆、带货、探店、企业宣传、课程讲解、保险科普、房产带看、MV、封面、配音、图生视频。
+- `SKILL.md` 触发词补充：带货短视频、探店视频、企业宣传片、课程讲解、产品演示、封面图、图生视频等。
+- 插件 `keywords` 补充中文关键词，便于连接器市场检索。
+- `description` / `examples` 内容同步到 WorkBuddy 插件包与开放平台连接器包；免费成片额度与 480p/720p、60 秒档位口径保持不变。
+
+## 0.9.12
+
+- 仅修正文档与线上实际行为不一致，不改动任何校验、门禁与计费逻辑：免费成片水印第一行改为「KiiKii数字人工具」；音色样本上限改为 10MB；电商带货商品图固定 1 张；`kiikii_list_works` 补 `miniapp` / `qwenwork` 来源并区分数字人作品字段；修正 `kiikii_retry_video_segments` 返回字段与分镜明细查询入口；补充 `voiceKind`、参考图 4 张上限、配音文案超长截断说明；补充旧客户端 `mode=continuous` 自动映射为 `studio` 的说明。
+- 删除 `kiikii-open-platform` 版 SKILL.md 中重复的 `studio` 模式说明行，修正方案确认步骤的编号跳号。
+- 免费成片额度与 480p/720p、60 秒档位口径保持不变。
+
+## 0.9.11
+
+- 免费数字人成片新增画面水印：「由 KiiKii 提供技术服务 / 充值或开通会员即可去除水印」；积分生成或已付费的成片不带水印。
+- `kiikii_confirm_video` 使用免费成片时在 `note` 中提示带水印；`kiikii_get_job` 结果新增 `watermarked` / `watermarkNotice` / `watermarkRemoval`，要求 AI 主动告知用户充值积分或开通会员后可在作品页重新合成无水印成片。
+- 明确水印不能下载后去除，只能付费后重新合成；分镜与配音复用，不重新生成、不额外收取去水印费用。
+- 上线前已生成的免费成片不补加水印。
+
+## 0.9.10
+
+- AI 端（MCP / WorkBuddy 连接器 / 千问办公）停用 `continuous` 一镜到底：`kiikii_list_modes` 不再返回该模式，`kiikii_create_video` 不再接受新建；用户要求一镜到底时改用 `studio` 的 `pure_talking`（无场景图）或 `scene_cutaway`（有场景图），并返回替代原因。
+- 旧客户端仍传 `mode=continuous` 时自动映射到 `studio`；已创建的 continuous 任务可继续确认、生产与重试，不受影响。
+- 网页端与小程序端继续保留一镜到底模式。
+- 同步更新 WorkBuddy 插件、连接器与千问办公专家包的技能文案与示例。
+
+## 0.9.9
+
+- 新增 `kiikii_retry_video_segments`：数字人视频生产失败后只重新生成失败分镜，已成功分镜复用、不重复生成也不重复扣费（失败段此前已自动退款）；全部成功后自动生成背景音乐并合成成片。
+- `kiikii_get_job` 在数字人视频失败时返回分镜明细：`result.segments`、`failedSegments`、`succeededSegments`、`retryAvailable`、`retryTool`，并要求 AI 明确告诉用户哪几段成功、哪几段失败、失败段已退款后，再询问是否重试。
+- 生产编排失败时不再中止其他已提交分镜，已成功的分镜视频会正常落库并可查看/下载。
+
+## 0.9.8
+
+- 新增 `kiikii_get_avatar_asset`：把已有数字人形象解析成可直接用于封面/图片/视频参考的 `assetToken`（`avatar:<id>:front|four_view`）；`kiikii_generate_cover` 的 `portraitAssetToken` 与图片/视频工具的 `referenceAssetTokens` 均可直接使用。
+- 明确“用已有形象做封面/图片参考”的正确路径：先 `kiikii_get_avatar_asset` 拿 token，再传给生成工具；不要下载 `coverUrl` / `previewUrl` 后重新上传，也不要把 `coverUrl` 当成 `assetToken`。
+- 形象 token 解析会校验归属：`private` 形象仅本人可用，`public` 形象可用；`front` 缺失时自动回退四视图。
+
 ## 0.9.7
 
 - `kiikii_get_pricing` 新增 `recharge`：按后台已上架套餐/积分包实时计算最优惠折算比例（`pointsPerYuan` / `yuanPer1000Points`），数字人方案同时返回 `estimatedYuan`；避免文档写死比例后价格变化导致 AI 报错价。

@@ -4,7 +4,7 @@
 
 - 官网：https://kiikii.cc
 - MCP 服务：https://api.kiikii.vip/api/mcp
-- 当前版本：0.9.7
+- 当前版本：0.9.13
 
 ## 这是什么
 
@@ -111,12 +111,13 @@ https://ai.kiikii.vip/profile?section=apiKeys
 | 工具 | 作用 |
 | --- | --- |
 | `kiikii_get_account` | 查询昵称、积分、套餐、充值链接 |
-| `kiikii_list_modes` | 列出数字人五种模式并推荐 |
+| `kiikii_list_modes` | 列出数字人 AI 端四种模式并推荐 |
 | `kiikii_create_upload_ticket` / `kiikii_complete_upload` / `kiikii_get_upload_ticket` | 素材上传票据、登记与查询 |
 | `kiikii_list_avatars` / `kiikii_create_avatar` | 查询、克隆/设计数字人形象 |
 | `kiikii_list_voices` / `kiikii_create_voice_clone` | 查询音色、克隆音色 |
 | `kiikii_create_video` / `kiikii_confirm_video` / `kiikii_revise_video_plan` | 数字人视频方案、确认生产、改方案 |
 | `kiikii_update_video_subtitles` | 成片后重烧字幕 |
+| `kiikii_retry_video_segments` | 生产失败后只重试失败分镜，已成功分镜复用不重复扣费 |
 | `kiikii_generate_image` | 通用图片生成，1–4 张 |
 | `kiikii_list_cover_templates` | 列出后台封面模板（3:4），返回候选与模板库链接 |
 | `kiikii_open_cover_template_gallery` | 返回封面模板库链接，用户自行浏览并复制模板 ID |
